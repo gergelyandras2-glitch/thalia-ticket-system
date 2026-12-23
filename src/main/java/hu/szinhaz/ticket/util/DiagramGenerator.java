@@ -15,6 +15,7 @@ public class DiagramGenerator {
         generateUseCaseDiagram(new File(outDir, "use_case.png"));
         generateClassDiagram(new File(outDir, "class_diagram.png"));
         generateSequenceDiagram(new File(outDir, "sequence_diagram.png"));
+        generateErdDiagram(new File(outDir, "erd.png"));
         System.out.println("ALL DIAGRAMS SUCCESSFULLY GENERATED!");
     }
 
@@ -434,5 +435,74 @@ public class DiagramGenerator {
 
         g.setFont(new Font("Segoe UI", Font.BOLD, 11));
         g.drawString(label, x + 42, y + h / 2 + 4);
+    }
+
+    public static void generateErdDiagram(File file) throws Exception {
+        int w = 1200, h = 760;
+        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        setupGraphics(g);
+
+        g.setColor(new Color(248, 250, 252));
+        g.fillRect(0, 0, w, h);
+
+        g.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        g.setColor(new Color(15, 23, 42));
+        g.drawString("Adatmodell (ERD) - Színházi Jegyértékesítő Rendszer (ThaliaTickets)", 50, 45);
+
+        drawUmlClass(g, 40, 90, 250, 175, "theater_halls",
+                new String[]{"PK id: BIGINT (IDENTITY)", "   name: VARCHAR(100) NOT NULL", "   description: VARCHAR(500)", "   rows_count: INT NOT NULL", "   cols_count: INT NOT NULL", "   total_capacity: INT"},
+                new String[]{"CHECK: rows_count > 0, cols_count > 0"},
+                new Color(241, 245, 249), new Color(71, 85, 105));
+
+        drawUmlClass(g, 360, 75, 280, 245, "performances",
+                new String[]{"PK id: BIGINT (IDENTITY)", "FK hall_id: BIGINT NOT NULL", "   title: VARCHAR(150) NOT NULL", "   author: VARCHAR(100) NOT NULL", "   description: VARCHAR(2000)", "   genre: VARCHAR(50) NOT NULL", "   date_time: TIMESTAMP NOT NULL", "   base_price: DECIMAL(10,2) NOT NULL", "   duration_minutes: INT"},
+                new String[]{"CHECK: base_price >= 500"},
+                new Color(239, 246, 255), new Color(37, 99, 235));
+
+        drawUmlClass(g, 730, 75, 340, 245, "performance_seats",
+                new String[]{"PK id: BIGINT (IDENTITY)", "FK performance_id: BIGINT NOT NULL", "UQ row_number: INT NOT NULL", "UQ seat_number: INT NOT NULL", "   sector: VARCHAR(20) NOT NULL", "   price_multiplier: DOUBLE NOT NULL", "   status: VARCHAR(20) NOT NULL", "   version: BIGINT (@Version)"},
+                new String[]{"UQ: (performance_id, row_number, seat_number)", "LOCK: PESSIMISTIC_WRITE"},
+                new Color(239, 246, 255), new Color(37, 99, 235));
+
+        drawUmlClass(g, 360, 400, 280, 235, "bookings",
+                new String[]{"PK id: BIGINT (IDENTITY)", "UQ booking_code: VARCHAR(30) NOT NULL", "   customer_name: VARCHAR(120) NOT NULL", "   customer_email: VARCHAR(120) NOT NULL", "   customer_phone: VARCHAR(30) NOT NULL", "   booking_time: TIMESTAMP NOT NULL", "   total_amount: DECIMAL(10,2) NOT NULL", "   status: VARCHAR(20) NOT NULL"},
+                new String[]{"UQ: booking_code", "ENUM: CONFIRMED | CANCELLED"},
+                new Color(254, 242, 242), new Color(220, 38, 38));
+
+        drawUmlClass(g, 730, 400, 340, 210, "tickets",
+                new String[]{"PK id: BIGINT (IDENTITY)", "UQ ticket_code: VARCHAR(40) NOT NULL", "FK performance_seat_id: BIGINT NOT NULL (UQ)", "FK booking_id: BIGINT NOT NULL", "   price: DECIMAL(10,2) NOT NULL", "   issue_time: TIMESTAMP NOT NULL"},
+                new String[]{"UQ: ticket_code", "UQ: performance_seat_id (1 : 0..1)"},
+                new Color(254, 242, 242), new Color(220, 38, 38));
+
+        g.setStroke(new BasicStroke(2.0f));
+        g.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        // theater_halls -> performances (1 : 0..N)
+        g.setColor(new Color(71, 85, 105));
+        g.drawLine(290, 180, 360, 180);
+        g.drawString("1", 298, 172);
+        g.drawString("0..N", 328, 172);
+
+        // performances -> performance_seats (1 : 1..N)
+        g.setColor(new Color(37, 99, 235));
+        g.drawLine(640, 180, 730, 180);
+        g.drawString("1", 648, 172);
+        g.drawString("1..N", 698, 172);
+
+        // bookings -> tickets (1 : 1..N)
+        g.setColor(new Color(220, 38, 38));
+        g.drawLine(640, 505, 730, 505);
+        g.drawString("1", 648, 497);
+        g.drawString("1..N", 698, 497);
+
+        // performance_seats -> tickets (1 : 0..1)
+        g.setColor(new Color(100, 116, 139));
+        g.drawLine(900, 320, 900, 400);
+        g.drawString("1", 885, 340);
+        g.drawString("0..1", 872, 390);
+
+        g.dispose();
+        ImageIO.write(img, "png", file);
     }
 }

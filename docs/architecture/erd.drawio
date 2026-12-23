@@ -1,0 +1,50 @@
+<mxfile host="app.diagrams.net" modified="2026-12-16T14:06:00.000Z" agent="Mozilla/5.0" version="24.0.0">
+  <diagram id="erd-diagram" name="ThaliaTickets Adatmodell (ERD)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- theater_halls -->
+        <mxCell id="t_halls" value="theater_halls&#xa;--&#xa;PK id: BIGINT (IDENTITY)&#xa;name: VARCHAR(100) NOT NULL&#xa;description: VARCHAR(500)&#xa;rows_count: INT NOT NULL&#xa;cols_count: INT NOT NULL&#xa;total_capacity: INT" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#F1F5F9;strokeColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="230" height="170" as="geometry" />
+        </mxCell>
+
+        <!-- performances -->
+        <mxCell id="t_perfs" value="performances&#xa;--&#xa;PK id: BIGINT (IDENTITY)&#xa;FK hall_id: BIGINT NOT NULL&#xa;title: VARCHAR(150) NOT NULL&#xa;author: VARCHAR(100) NOT NULL&#xa;description: VARCHAR(2000)&#xa;genre: VARCHAR(50) NOT NULL&#xa;date_time: TIMESTAMP NOT NULL&#xa;base_price: DECIMAL(10,2) NOT NULL&#xa;duration_minutes: INT&#xa;image_url: VARCHAR(255)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#EFF6FF;strokeColor=#2563EB;" vertex="1" parent="1">
+          <mxGeometry x="340" y="60" width="250" height="240" as="geometry" />
+        </mxCell>
+
+        <!-- performance_seats -->
+        <mxCell id="t_seats" value="performance_seats&#xa;--&#xa;PK id: BIGINT (IDENTITY)&#xa;FK performance_id: BIGINT NOT NULL&#xa;UQ row_number: INT NOT NULL&#xa;UQ seat_number: INT NOT NULL&#xa;sector: VARCHAR(20) NOT NULL&#xa;price_multiplier: DOUBLE NOT NULL&#xa;status: VARCHAR(20) NOT NULL&#xa;version: BIGINT (@Version)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#EFF6FF;strokeColor=#2563EB;" vertex="1" parent="1">
+          <mxGeometry x="680" y="60" width="260" height="220" as="geometry" />
+        </mxCell>
+
+        <!-- bookings -->
+        <mxCell id="t_bookings" value="bookings&#xa;--&#xa;PK id: BIGINT (IDENTITY)&#xa;UQ booking_code: VARCHAR(30) NOT NULL&#xa;customer_name: VARCHAR(120) NOT NULL&#xa;customer_email: VARCHAR(120) NOT NULL&#xa;customer_phone: VARCHAR(30) NOT NULL&#xa;booking_time: TIMESTAMP NOT NULL&#xa;total_amount: DECIMAL(10,2) NOT NULL&#xa;status: VARCHAR(20) NOT NULL" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#FEF2F2;strokeColor=#DC2626;" vertex="1" parent="1">
+          <mxGeometry x="340" y="390" width="260" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- tickets -->
+        <mxCell id="t_tickets" value="tickets&#xa;--&#xa;PK id: BIGINT (IDENTITY)&#xa;UQ ticket_code: VARCHAR(40) NOT NULL&#xa;FK,UQ performance_seat_id: BIGINT NOT NULL&#xa;FK booking_id: BIGINT NOT NULL&#xa;price: DECIMAL(10,2) NOT NULL&#xa;issue_time: TIMESTAMP NOT NULL" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#FEF2F2;strokeColor=#DC2626;" vertex="1" parent="1">
+          <mxGeometry x="680" y="390" width="270" height="170" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships -->
+        <mxCell id="rel_1" value="1 : 0..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="t_halls" target="t_perfs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_2" value="1 : 1..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;strokeColor=#2563EB;strokeWidth=1.5;" edge="1" parent="1" source="t_perfs" target="t_seats">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_3" value="1 : 1..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERmany;startArrow=ERone;strokeColor=#DC2626;strokeWidth=1.5;" edge="1" parent="1" source="t_bookings" target="t_tickets">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_4" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToOne;startArrow=ERone;strokeColor=#64748B;strokeWidth=1.5;" edge="1" parent="1" source="t_seats" target="t_tickets">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -17,6 +17,7 @@ hu\szinhaz\ticket\controller\PerformanceController.class
 hu\szinhaz\ticket\model\TheaterHall.class
 hu\szinhaz\ticket\dto\SeatDto.class
 hu\szinhaz\ticket\repository\TheaterHallRepository.class
+hu\szinhaz\ticket\util\DiagramGenerator.class
 hu\szinhaz\ticket\dto\BookingResponseDto.class
 hu\szinhaz\ticket\controller\BookingController.class
 hu\szinhaz\ticket\model\Performance.class
